@@ -21,10 +21,16 @@ addEventListener('scroll',()=>{
 },{passive:true});
 // stagger
 document.querySelectorAll('.sector-list li').forEach(li=>li.classList.add('fade'));
-document.querySelectorAll('.grid4,.steps,.ben,.sector-list').forEach(g=>[...g.children].forEach((c,i)=>c.style.transitionDelay=(i*90)+'ms'));
+document.querySelectorAll('.grid4,.steps,.ben,.sector-list,.mosaic,.vids').forEach(g=>[...g.children].forEach((c,i)=>c.style.transitionDelay=(i*90)+'ms'));
 document.querySelectorAll('.fade:not(.in),.step').forEach(el=>io.observe(el));
-// lightbox
-const lb=document.getElementById('lb');
-document.querySelectorAll('.gal img').forEach(im=>im.addEventListener('click',()=>{lb.querySelector('img').src=im.src;lb.classList.add('on');}));
-lb.addEventListener('click',()=>lb.classList.remove('on'));
-addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on');});
+// lightbox galeri (foto, panah kiri/kanan, caption)
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img'),lbc=lb.querySelector('.lb-c');
+const mz=[...document.querySelectorAll('.mz')];let ix=0;
+function show(i){ix=(i+mz.length)%mz.length;lbi.src=mz[ix].querySelector('img').src;lbc.textContent=mz[ix].querySelector('figcaption').textContent;lb.classList.add('on');}
+function hide(){lb.classList.remove('on');}
+mz.forEach((f,i)=>f.addEventListener('click',()=>show(i)));
+lb.addEventListener('click',e=>{if(e.target===lb||e.target===lbi)hide();});
+lb.querySelector('.lb-x').addEventListener('click',hide);
+lb.querySelector('.lb-p').addEventListener('click',()=>show(ix-1));
+lb.querySelector('.lb-n').addEventListener('click',()=>show(ix+1));
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(ix-1);if(e.key==='ArrowRight')show(ix+1);});
